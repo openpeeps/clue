@@ -1015,8 +1015,30 @@ else:
   let exitCode = execCmd(runnerOut.quoteShell & " " & depFlags.quoteShell &
     " " & runnerNimFlags.quoteShell & " " & backend.quoteShell &
     " " & projectRoot.quoteShell & " " & nimBin.quoteShell)
-  removeFile(runnerOut)
-  removeDir(buildTempDir)
+  when defined(windows):
+    # Windows (and especially emulated ARM/Prism + AV/indexer) may briefly
+    # hold the image lock after the process exits: retry instead of failing
+    # a green run. Nim appends .exe to --out on Windows, so delete it
+    # explicitly; the extensionless removeFile below is a no-op there.
+    let runnerExe = runnerOut.addFileExt("exe")
+    for i in 0 .. 40:
+      try:
+        if fileExists(runnerExe): removeFile(runnerExe)
+        break
+      except OSError:
+        if i == 40: raise
+        sleep(250)
+    try: removeFile(runnerOut) except OSError: discard
+    for i in 0 .. 40:
+      try:
+        removeDir(buildTempDir)
+        break
+      except OSError:
+        if i == 40: raise
+        sleep(250)
+  else:
+    removeFile(runnerOut)
+    removeDir(buildTempDir)
 
   # After test hook (runs even if tests failed)
   discard runNimscriptHook(nimblePath, "test", before=false)
