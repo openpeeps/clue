@@ -7,4 +7,4 @@ nim	collectPathsWithLock	clue/commands/build.html#collectPathsWithLock,string,Ni
 nim	buildCommand	clue/commands/build.html#buildCommand,Values	proc buildCommand(v: Values)		392
 nim	normalizeTestFilter	clue/commands/build.html#normalizeTestFilter,string	proc normalizeTestFilter(raw: string): string		535
 nim	testCommand	clue/commands/build.html#testCommand,Values	proc testCommand(v: Values)		649
-nim	checkCommand	clue/commands/build.html#checkCommand,Values	proc checkCommand(v: Values)		1027
+nim	checkCommand	clue/commands/build.html#checkCommand,Values	proc checkCommand(v: Values)		1049
