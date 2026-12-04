@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.3.9"
+version       = "0.3.10"
 author        = "OpenPeeps"
 description   = "A DFS package manager for Nim development"
 license       = "MIT"
