@@ -17,7 +17,7 @@
 
 import std/[os, osproc, strutils, json, hashes, sets, tables]
 
-import pkg/kapsis/[runtime, interactive/prompts]
+import ../cli/cliutils
 
 import ../pkgmanager/configs
 import ../pkgmanager/nimbleparser

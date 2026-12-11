@@ -8,7 +8,7 @@
 
 import std/[os, osproc, strutils]
 
-import pkg/kapsis/[runtime, interactive/prompts]
+import ../cli/cliutils
 
 import ../pkgmanager/configs
 

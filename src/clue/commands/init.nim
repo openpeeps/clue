@@ -9,9 +9,7 @@
 
 import std/[os, osproc, strutils, terminal]
 import pkg/semver
-import pkg/kapsis/runtime
-import pkg/kapsis/interactive/prompts
-import pkg/kapsis/interactive/widgets
+import ../cli/cliutils
 
 import ../pkgmanager/configs
 import ../pkgmanager/nimbleparser

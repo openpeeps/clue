@@ -14,7 +14,7 @@
 ## `tgz`, `zip`) are extracted, raw binary assets are used directly.
 
 import std/[os, osproc, strutils]
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 import ./configs
 import ./remotes
 

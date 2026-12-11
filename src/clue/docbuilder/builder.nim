@@ -1,7 +1,7 @@
 import std/[os, osproc, strutils, json, times, tables]
 
 import pkg/semver
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 import ../pkgmanager/configs
 import ../pkgmanager/versions

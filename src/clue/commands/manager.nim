@@ -8,7 +8,7 @@ import std/[sequtils, options, tables, sets, strformat, strutils,
           times, os, osproc, terminal, strtabs, algorithm]
 
 import pkg/[semver, openparser/json]
-import pkg/kapsis/[runtime, interactive/prompts]
+import ../cli/cliutils
 
 import ../pkgmanager/resolver
 import ../pkgmanager/configs

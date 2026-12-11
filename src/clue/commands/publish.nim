@@ -19,8 +19,7 @@
 ## is kept in memory (and inside push URLs) only — clue never writes it.
 
 import std/[os, osproc, strutils, terminal, times, tempfiles]
-import pkg/kapsis/runtime
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 import pkg/openparser/json
 
 import ../pkgmanager/configs

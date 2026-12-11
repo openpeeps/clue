@@ -10,7 +10,7 @@
 ## after the sync (GH-runner style `- run:` entries).
 
 import std/[os, osproc, strutils, tables]
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 import ./configs
 import ./remotes
 

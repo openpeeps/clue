@@ -8,8 +8,7 @@
 ## binary in `~/.clue/bin` (which always exists for a clue install).
 
 import std/[os, osproc, strutils]
-import pkg/kapsis/runtime
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 import ../pkgmanager/configs
 import ../deploy/releases

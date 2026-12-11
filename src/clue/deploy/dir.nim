@@ -21,7 +21,7 @@
 ## is set, in a local shell otherwise.
 
 import std/[options, os, osproc, strutils, tables]
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 import ./configs
 import ./remotes
 import ./releases

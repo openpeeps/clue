@@ -4,8 +4,7 @@
 #          Made by Humans from OpenPeeps
 #          https://github.com/openpeeps/clue
 
-import pkg/kapsis/runtime
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 import ../deploy/[configs, dir, init, web]
 

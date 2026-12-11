@@ -1,6 +1,6 @@
 # Package
 
-version       = "0.3.10"
+version       = "0.3.11"
 author        = "OpenPeeps"
 description   = "A DFS package manager for Nim development"
 license       = "MIT"
@@ -14,7 +14,6 @@ installDirs = @["clue"]
 
 requires "nim >= 2.2.10"
 requires "semver >= 1.2.3"
-requires "kapsis >= 0.4.10"
 requires "threading >= 0.2.0"
 requires "boogie >= 0.2.1"
 requires "openparser >= 0.3.8"

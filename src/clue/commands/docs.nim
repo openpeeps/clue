@@ -1,8 +1,7 @@
 import std/[os, net, tables]
 
 import pkg/semver
-import pkg/kapsis/runtime
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 import ../docbuilder/[configs, builder, httpserver]
 

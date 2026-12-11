@@ -11,8 +11,7 @@
 
 import std/[os, strutils]
 import pkg/semver
-import pkg/kapsis/runtime
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 import ../pkgmanager/nimbleparser
 import ../pkgmanager/configs

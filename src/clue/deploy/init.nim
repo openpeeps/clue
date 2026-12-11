@@ -8,7 +8,7 @@
 ## for the current nimble project.
 
 import std/[os, strutils]
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 import ../pkgmanager/configs
 import ../pkgmanager/nimbleparser
 

@@ -16,7 +16,7 @@
 ## interactively on the terminal.
 
 import std/[os, osproc, strutils, terminal]
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 import ./configs
 
 type

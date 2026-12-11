@@ -1,7 +1,7 @@
 import std/[os, options]
 
 import pkg/boogie/stores/rdbms
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 export rdbms
 

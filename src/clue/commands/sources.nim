@@ -4,7 +4,7 @@
 
 import std/[os, strutils, sequtils, options, terminal, tables, times]
 
-import pkg/kapsis/[runtime, interactive/prompts]
+import ../cli/cliutils
 import pkg/openparser/json
 
 import ../pkgmanager/configs

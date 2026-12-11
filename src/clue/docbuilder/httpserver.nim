@@ -14,7 +14,7 @@
 import std/[asynchttpserver, asyncdispatch, httpcore, mimetypes,
             net, os, osproc, strutils, uri, tables]
 
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 proc loadAssets(docDir: string): tuple[files: TableRef[string, string], index: string] =
   ## Recursively load every file under `docDir` into memory, keyed by its

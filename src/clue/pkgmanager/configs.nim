@@ -10,7 +10,7 @@ import pkg/boogie/stores/rdbms
 import pkg/flysystem
 import pkg/openparser/json
 import pkg/semver
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 import datpkgr/config as datpkgrConfig
 import datpkgr/types as datpkgrTypes
 import datpkgr/store as datpkgrStore

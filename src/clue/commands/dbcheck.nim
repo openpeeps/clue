@@ -6,7 +6,7 @@
 
 import std/[os, strutils, terminal, options, json]
 
-import pkg/kapsis/[runtime, interactive/prompts]
+import ../cli/cliutils
 import pkg/openparser/sql
 import pkg/boogie/stores/rdbms
 import pkg/boogie/sqlengine
@@ -340,7 +340,6 @@ proc oneShot(active: ActiveDb, sql: string, asJson: bool) =
 
 proc collectQuery(v: Values): string =
   # Prefer raw command line tail to preserve single quotes.
-  # kapsis splits on inner quotes, so Values.get("query") is often truncated.
   let raw = commandLineParams()
   var tail: seq[string] = @[]
   var seenDb = false

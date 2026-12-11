@@ -13,7 +13,7 @@
 import std/[os, osproc, strutils, sequtils, sets, tables, terminal]
 import pkg/openparser/json
 
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 import ../cli/live
 

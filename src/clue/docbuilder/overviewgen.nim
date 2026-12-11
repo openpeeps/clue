@@ -1,6 +1,6 @@
 import std/[os, json, strutils, sequtils, algorithm, tables]
 
-import pkg/kapsis/interactive/prompts
+import ../cli/cliutils
 
 import ./configs
 

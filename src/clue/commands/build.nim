@@ -5,7 +5,7 @@
 #          https://github.com/openpeeps/clue
 import std/[os, osproc, strformat, strutils, algorithm, sets, tables, json, sequtils, options, locks]
 import pkg/semver
-import pkg/kapsis/[runtime, interactive/prompts]
+import ../cli/cliutils
 
 import ../pkgmanager/nimbleparser
 import ../pkgmanager/configs
