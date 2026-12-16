@@ -613,7 +613,7 @@ var testNimBin: string
   ## Resolved once by `runTestsParallel`: the pool workers may not close over
   ## their state, so they read it from here.
 
-proc testWorker(job: TestJob, progress: Chan[ProgressEvent]): int {.gcsafe.} =
+proc testWorker(job: TestJob, progress: Sender[ProgressEvent]): int {.gcsafe.} =
   ## Pool worker: compile and run one test module, returning its exit code.
   ## Must be total — `runPoolStreaming` has no way to recover a worker that
   ## raises, so every failure maps to a non-zero code.
