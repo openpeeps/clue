@@ -27,12 +27,17 @@ proc latestDownloadUrl*(repo, asset: string): string =
 proc isArchiveAsset*(name: string): bool =
   ## True when the asset needs extraction before deploy.
   name.endsWith(".tar.gz") or name.endsWith(".tgz") or
+    name.endsWith(".tar.xz") or name.endsWith(".txz") or
     name.endsWith(".zip")
 
 proc extractArchive*(workDir, archive: string): bool =
   ## Extract `archive` into `workDir`, returning true on success. Uses
   ## `tar` where possible (POSIX, and Windows 10+ bundles tar); falls
   ## back to PowerShell Expand-Archive for zips.
+  if archive.endsWith(".tar.xz") or archive.endsWith(".txz"):
+    let (_, code) = execCmdEx("tar xf " & quoteShell(archive) & " -C " &
+      quoteShell(workDir))
+    return code == 0
   if archive.endsWith(".zip"):
     let (_, code) = execCmdEx("tar xf " & quoteShell(archive) & " -C " &
       quoteShell(workDir))

@@ -23,7 +23,8 @@ per-version toolchains with virtual environments when `nimble` just doesn't cut 
 - Develop mode: `clue develop` links the current package into `~/.clue/develop` for live library discovery (`import pkg/<name>` resolves against your working tree, never copied, never deleted)
 - Local installs: `clue install` inside a package directory copies it into the local registry
 - Install / uninstall / dump / versions / prune with a local package registry
-- Virtual environments (`venv`) for per-version Nim toolchains via choosenim
+- Nim SDK management (`choosenim`): install/activate prebuilt Nim toolchains into `~/.clue/toolchains` (choosenim installs under `~/.choosenim` are also honored)
+- Virtual environments (`venv`) for per-version Nim toolchains
 - Supports flags forwarding (`-d:xxx`, `--features`, `--mm:arc`, `--passL`, etc.) to Nim compiler
 - Local documentation: build and browse versioned `nim doc` output right from the command line
 
@@ -41,38 +42,58 @@ outside `~/.clue/packages`.
 
 Command reference (`clue -h`):
 ```text
-Package Management
-  build <?file> ⚑                           Build the current package or a single module
-  bump <?pkgOrVersion> <?version> ⚑         Bump the version in the current .nimble file, or a root
-                                            dependency's version constraint (`clue bump nim 2.2.0`)
-  check <?file> ⚑                           Checks the project for syntax and semantics
-  develop                                   Editable install for live library discovery
-  dump <?pkg> ⚑                             Dump package info and git activity
-  init <?name> ⚑                            Initialize a new nimble project in the current directory
-  install <?pkg> ⚑                          Install a package from the registry (or local)
-  test ⚑                                    Compile and run test modules in tests/
-  update <?pkg> ⚑                           Upgrade a package and its dependencies
-  uninstall <pkg> ⚑                         Uninstall a package
-  versions <pkg> ⚑                          List available versions
-  prune                                     Remove orphaned packages
-Directories
-  source.add <name> <url> ⚑                 Add a registry source
-  source.fetch <?name> ⚑                    Fetch packages.json for a source (or all)
-  source.list                               List configured sources
-  source.remove <name> ⚑                    Remove a registry source
-Environment Management
-  venv ⚑                                    Manage virtual environments for Nim projects
-Deployment
-  deploy.init ⚑                             Scaffold clue.deploy.yaml
-  deploy.dir ⚑                              Sync a directory profile (from to to, local or remote)
-  deploy.web ⚑                              Deploy the web target over rsync/ssh (systemd-managed)
-Documentation
-  docs.gen <pkg> ⚑                          Build documentation for an installed package
-  docs.open <pkg> ⚑                         Serve local docs over HTTP (default port 11000)
-Code Quality & Maintenance
-  doctor                                    Analyze code quality with nimalyzer
-  task <?taskName> ⚑                        List or run nimscript tasks from the current .nimble file
-  upgrade                                   Self-update clue from GitHub releases
+clue 0.3.13 - A DFS package manager for Nim development
+
+MIT License | Made by Humans from OpenPeeps
+  https://github.com/openpeeps/clue
+
+usage: clue <command> [args] [options]
+
+Package Management:
+  build [file]              Build the current package or a single module
+  bump [pkg|version] [ver]  Bump version in .nimble or a dep constraint
+  check [file]              Check the project for syntax and semantics
+  develop                   Editable install for live library discovery
+  dump [pkg]                Dump package info in JSON format
+  init [name]               Initialize a new nimble project
+  install [pkg]             Install a package (or local); --depsOnly installs deps only
+  test [files]              Compile and run test modules in tests/
+  update [pkg]              Upgrade a package and its dependencies
+  uninstall <pkg>           Uninstall a package
+  versions <pkg>            List available versions
+  prune                     Remove orphaned packages
+  publish                   Publish the current package to nim-lang/packages
+
+Directories:
+  source add <name> <url>   Add a registry source
+  source fetch [name]       Fetch packages.json for a source (or all)
+  source list               List configured sources
+  source remove <name>      Remove a registry source
+
+Environment Management:
+  choosenim [ver]           Install/activate a prebuilt Nim SDK; no arg lists installed
+  venv                      Manage virtual environments for Nim projects
+
+Deployment:
+  deploy init               Scaffold clue.deploy.yaml
+  deploy dir                Sync a directory profile (static sites)
+  deploy web                Deploy the web target over rsync/ssh
+
+Documentation:
+  docs gen <pkg>            Build documentation for an installed package
+  docs open <pkg>           Serve local docs over HTTP (default port 11000)
+
+Code Quality & Maintenance:
+  doctor                    Analyze code quality with nimalyzer
+  task [taskName]           List or run nimscript tasks
+  dbcheck [query]           REPL for clue database (read-only SELECT)
+  upgrade                   Self-update clue from GitHub releases
+
+options:
+  -h, --help                show this help
+  -v, --version             show version
+
+Run `clue -h` to show flags, `clue <command> -h` for command details.
 ```
 
 ### Package Management
@@ -108,6 +129,10 @@ clue prune
 
 ### Environment Management
 ```sh
+# List installed Nim toolchains (* = active), or install + activate one
+clue choosenim
+clue choosenim 2.4.4
+
 # Create a virtual environment pinned to a specific Nim version
 clue venv --nim:2.2.0
 
@@ -292,8 +317,11 @@ Full reference (`clue -h`): build 0.3.1. Every flag below mirrors that output.
 - `clue source.remove <name:string>` — Remove a registry source.
 
 ### Environment
+- `clue choosenim` — List installed Nim toolchains (`*` = active).
+- `clue choosenim <version>` — Download, install and activate a prebuilt Nim
+  SDK from nimbase/nim-prebuilts into `~/.clue/toolchains`.
 - `clue venv --nim:<version>` — Manage virtual environments for Nim projects
-  (isolated Nim toolchains per project via choosenim).
+  (isolated Nim toolchains per project; clue and choosenim installs both work).
 
 ### Code quality & maintenance
 - `clue doctor` — Analyze code quality with nimalyzer (lint-style checks).

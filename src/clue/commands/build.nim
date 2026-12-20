@@ -928,9 +928,34 @@ proc resolveNimBin(root: string): string =
   let nimPath = findExe("nim")
   if nimPath.len > 0:
     return nimPath
-  let choosenimBin = getHomeDir() / ".choosenim" / "current" / "bin" / "nim"
-  if fileExists(choosenimBin):
-    return choosenimBin
+  # clue-managed active toolchain (~/.clue/toolchains/current holds a version)
+  let clueCurrent = getHomeDir() / ".clue" / "toolchains" / "current"
+  if fileExists(clueCurrent):
+    try:
+      let ver = readFile(clueCurrent).strip()
+      when defined(windows):
+        let clueBin = getHomeDir() / ".clue" / "toolchains" /
+          ("nim-" & ver) / "bin" / "nim.exe"
+      else:
+        let clueBin = getHomeDir() / ".clue" / "toolchains" /
+          ("nim-" & ver) / "bin" / "nim"
+      if fileExists(clueBin):
+        return clueBin
+    except CatchableError:
+      discard
+  # choosenim active toolchain (~/.choosenim/current holds a path)
+  let choosenimCurrent = getHomeDir() / ".choosenim" / "current"
+  if fileExists(choosenimCurrent):
+    try:
+      let p = readFile(choosenimCurrent).strip()
+      when defined(windows):
+        let choosenimBin = p / "bin" / "nim.exe"
+      else:
+        let choosenimBin = p / "bin" / "nim"
+      if fileExists(choosenimBin):
+        return choosenimBin
+    except CatchableError:
+      discard
   "nim"
 
 var currentProcess: Process

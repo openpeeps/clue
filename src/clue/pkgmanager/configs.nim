@@ -5,7 +5,7 @@
 # All filesystem is via flysystem single LocalDriver at ~/.clue,
 # callbacks replace kapsis, and manifest is pluggable (.nimble for Clue).
 
-import std/[os, osproc, strutils, options, terminal, locks]
+import std/[os, osproc, strutils, options, terminal, locks, algorithm]
 import pkg/boogie/stores/rdbms
 import pkg/flysystem
 import pkg/openparser/json
@@ -306,6 +306,93 @@ proc fetchAllPkgMetas*(pkgName: string): seq[PkgRef] =
   clueCfg.fetchAllPkgMetas(pkgName)
 
 # Toolchain helpers — Nim-specific, owned by Clue (not datpkgr)
+proc nimExeName*(): string =
+  when defined(windows): "nim.exe" else: "nim"
+
+proc isExactNimVersion*(s: string): bool =
+  ## True for a full `X.Y.Z` numeric version (no `v`, `stable`, `#devel`).
+  let parts = s.split('.')
+  if parts.len != 3:
+    return false
+  for p in parts:
+    if p.len == 0:
+      return false
+    for c in p:
+      if c notin {'0'..'9'}:
+        return false
+  true
+
+proc sortNimVersionsDesc*(versions: seq[string]): seq[string] =
+  ## Semver-sort descending; non-exact names (e.g. `#devel`) keep their
+  ## relative order after all exact versions.
+  var valid: seq[tuple[v: Version, s: string]]
+  var rest: seq[string]
+  for s in versions:
+    if isExactNimVersion(s):
+      try:
+        valid.add((parseVersion(s), s))
+        continue
+      except CatchableError:
+        discard
+    rest.add(s)
+  valid.sort(proc(a, b: tuple[v: Version, s: string]): int =
+    if a.v < b.v: 1 elif b.v < a.v: -1 else: 0)
+  for t in valid:
+    result.add(t.s)
+  result.add(rest)
+
+proc clueToolchainsDir*(): string =
+  getHomeDir() / ".clue" / "toolchains"
+
+proc clueToolchainDir*(version: string): string =
+  clueToolchainsDir() / ("nim-" & version)
+
+proc clueNimBinFor*(version: string): string =
+  if version.len == 0:
+    return ""
+  clueToolchainDir(version) / "bin" / nimExeName()
+
+proc activeClueNimVersion*(): string =
+  ## Version named by the clue active marker (`~/.clue/toolchains/current`).
+  let f = clueToolchainsDir() / "current"
+  if fileExists(f):
+    try:
+      return readFile(f).strip()
+    except CatchableError:
+      discard
+  ""
+
+proc scanToolchainVersions*(root: string): seq[string] =
+  ## Version names (`nim-<ver>` dirs containing a nim binary) under `root`,
+  ## unsorted. Works for both clue's and choosenim's toolchain stores.
+  if not dirExists(root):
+    return
+  for kind, path in walkDir(root):
+    if kind != pcDir:
+      continue
+    let name = path.extractFilename
+    if not name.startsWith("nim-"):
+      continue
+    if fileExists(path / "bin" / nimExeName()):
+      result.add(name[4 .. ^1])
+
+proc installedClueNimVersions*(): seq[string] =
+  sortNimVersionsDesc(scanToolchainVersions(clueToolchainsDir()))
+
+proc activeChoosenimNimBin*(): string =
+  ## choosenim stores the active toolchain path in `~/.choosenim/current`.
+  let f = getHomeDir() / ".choosenim" / "current"
+  if fileExists(f):
+    try:
+      let p = readFile(f).strip()
+      if p.len > 0:
+        let cand = p / "bin" / nimExeName()
+        if fileExists(cand):
+          return cand
+    except CatchableError:
+      discard
+  ""
+
 proc resolveNimBin*(useNimony = false): string =
   ## Resolve the compiler binary. With `useNimony` the Nimony toolchain
   ## (Nim 3, `nimony c …`) is used instead of `nim`. A venv pins a Nim 2.x
@@ -330,8 +417,11 @@ proc resolveNimBin*(useNimony = false): string =
   let nimPath = findExe("nim")
   if nimPath.len > 0:
     return nimPath
-  let choosenimBin = getHomeDir() / ".choosenim" / "current" / "bin" / "nim"
-  if fileExists(choosenimBin):
+  let clueBin = clueNimBinFor(activeClueNimVersion())
+  if clueBin.len > 0 and fileExists(clueBin):
+    return clueBin
+  let choosenimBin = activeChoosenimNimBin()
+  if choosenimBin.len > 0:
     return choosenimBin
   "nim"
 

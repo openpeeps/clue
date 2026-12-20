@@ -864,9 +864,35 @@ proc getChoosenimInfo(): Option[ChoosenimInfo] =
     return none(ChoosenimInfo)
   some(parseChoosenimShow(output))
 
-proc getNimVersionPath(choosenimHome: string, version: string): string =
-  ## Resolve the absolute path to a specific Nim version toolchain
-  choosenimHome / "toolchains" / ("nim-" & version)
+proc getNimVersionPath(version: string): string =
+  ## Toolchain root for `version`: clue's own store first
+  ## (`~/.clue/toolchains`), then choosenim's (`~/.choosenim/toolchains`).
+  let clueDir = clueToolchainDir(version)
+  if fileExists(clueDir / "bin" / nimExeName()):
+    return clueDir
+  let choosenimDir = getHomeDir() / ".choosenim" / "toolchains" /
+    ("nim-" & version)
+  if fileExists(choosenimDir / "bin" / nimExeName()):
+    return choosenimDir
+  clueDir
+
+proc installedNimVersionsUnion(): seq[string] =
+  ## Installed Nim versions across both stores, newest first. Falls back
+  ## to parsing `choosenim show` when neither store exists on disk.
+  var seen = initHashSet[string]()
+  for ver in installedClueNimVersions() &
+      scanToolchainVersions(getHomeDir() / ".choosenim" / "toolchains"):
+    if ver notin seen:
+      seen.incl(ver)
+      result.add(ver)
+  if result.len == 0:
+    let choosenimInfoOpt = getChoosenimInfo()
+    if choosenimInfoOpt.isSome:
+      for ver in choosenimInfoOpt.get().versions:
+        if ver notin seen:
+          seen.incl(ver)
+          result.add(ver)
+  sortNimVersionsDesc(result)
 
 proc venvCommand*(v: Values) =
   ## Create a virtual environment for a Nim package
@@ -875,34 +901,23 @@ proc venvCommand*(v: Values) =
     displayError("Please specify a Nim version: --nim:<version>", quitProcess = true)
     return
 
-  # Check choosenim availability and installed versions
-  let choosenimInfoOpt = getChoosenimInfo()
-  if choosenimInfoOpt.isNone:
-    displayError("`choosenim` is not installed or not available in PATH.", quitProcess = true)
-    return
+  # Installed versions come from clue's and choosenim's toolchain stores;
+  # no external `choosenim` binary is required.
+  let installedVersions = installedNimVersionsUnion()
 
-  let choosenimInfo = choosenimInfoOpt.get()
+  # Validate requested version is installed in either store
+  if requestedVersion notin installedVersions:
+    displayError("Nim version " & cyan(requestedVersion) & " is not installed.")
+    if installedVersions.len > 0:
+      displayInfo("Installed versions: " & installedVersions.join(", "))
+    displayInfo("Install it with: clue choosenim " & requestedVersion)
+    quit(1)
 
-  # Validate requested version is installed
-  if requestedVersion notin choosenimInfo.versions:
-    displayError("Nim version " & cyan(requestedVersion) & " is not installed.", quitProcess = true)
-    displayInfo("Installed versions: " & choosenimInfo.versions.join(", "))
-    displayInfo("Install it with: choosenim " & requestedVersion)
-    return
-
-  # Resolve the choosenim home directory
-  let choosenimHome =
-    if choosenimInfo.path.len > 0:
-      # e.g. /Users/user/.choosenim/toolchains/nim-2.2.0 -> /Users/user/.choosenim
-      choosenimInfo.path.parentDir().parentDir()
-    else:
-      getHomeDir() / ".choosenim"
-
-  let nimVersionPath = getNimVersionPath(choosenimHome, requestedVersion)
+  let nimVersionPath = getNimVersionPath(requestedVersion)
   if not dirExists(nimVersionPath):
-    displayError("Toolchain path not found: " & nimVersionPath, quitProcess = true)
-    displayInfo("Try reinstalling with: choosenim " & requestedVersion)
-    return
+    displayError("Toolchain path not found: " & nimVersionPath)
+    displayInfo("Try reinstalling with: clue choosenim " & requestedVersion)
+    quit(1)
 
   let nimBinPath = nimVersionPath / "bin"
   let currentDir = getCurrentDir()

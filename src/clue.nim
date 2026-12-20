@@ -10,7 +10,7 @@ when isMainModule:
   import clue/cli/cliutils
   import clue/commands/[manager, build, docs, doctor,
               deploy, upgrade, bump, nimscript, init,
-              sources, dbcheck, publish]
+              sources, dbcheck, publish, choosenim]
 
   const validBackends = ["c", "cpp", "objc", "js"]
   const validDeployTypes = ["bin", "static"]
@@ -43,6 +43,7 @@ when isMainModule:
     echo "  source remove <name>      " & grey("Remove a registry source")
     echo ""
     echo label("Environment Management:")
+    echo "  choosenim [ver]           " & grey("Install/activate a prebuilt Nim SDK; no arg lists installed")
     echo "  venv                      " & grey("Manage virtual environments for Nim projects")
     echo ""
     echo label("Deployment:")
@@ -124,6 +125,9 @@ when isMainModule:
     echo "  source remove <name>"
     echo ""
     echo label("Environment Management:")
+    echo "  choosenim [version]"
+    echo "    no arg                  " & grey("list installed Nim toolchains (* = active)")
+    echo "    <version>               " & grey("download prebuilt, install to ~/.clue/toolchains, activate")
     echo "  venv --nim:<version>      " & grey("create a virtual env pinned to a Nim version")
     echo ""
     echo label("Deployment:")
@@ -373,13 +377,31 @@ when isMainModule:
       echo label("clue source remove") & " - Remove a registry source"
       echo ""
       echo "usage: clue source remove <name>"
+    of "choosenim":
+      echo label("clue choosenim") & " - Install and activate prebuilt Nim SDKs"
+      echo ""
+      echo "usage: clue choosenim               (list installed, * = active)"
+      echo "       clue choosenim <version>     (download, install, activate)"
+      echo ""
+      echo label("args:")
+      echo "  [version]               " & grey("exact semver, e.g. 2.4.4 (leading v optional)")
+      echo ""
+      echo grey("Toolchains live in ~/.clue/toolchains/nim-<ver>/; downloads")
+      echo grey("come from nimbase/nim-prebuilts (SHA-256 verified). Only the")
+      echo grey("newest few releases are kept upstream, so older versions may")
+      echo grey("not be available. choosenim-installed toolchains still work")
+      echo grey("via venv and the resolveNimBin fallback.")
+      echo ""
+      echo label("examples:")
+      echo "  clue choosenim"
+      echo "  clue choosenim 2.4.4"
     of "venv":
       echo label("clue venv") & " - Manage virtual environments for Nim projects"
       echo ""
       echo "usage: clue venv --nim:<version>"
       echo ""
       echo label("options:")
-      echo "  --nim:<version>         " & grey("required; must be installed via choosenim")
+      echo "  --nim:<version>         " & grey("required; installed via clue choosenim or choosenim")
       echo ""
       echo label("examples:")
       echo "  clue venv --nim:2.2.0"
@@ -857,6 +879,11 @@ when isMainModule:
         v.setStr("name", args[0])
         sourceRemoveCommand(v)
       else: return 1
+    of "choosenim":
+      if not rejectExtra(1): return 1
+      let v = newValues()
+      if args.len == 1: v.setStr("version", args[0])
+      choosenimCommand(v)
     of "venv":
       if args.len > 0:
         echo errPrefix() & " unexpected positional argument: " & args[^1]
