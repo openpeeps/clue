@@ -74,7 +74,7 @@ when isMainModule:
     echo "usage: clue <command> [args] [options]"
     echo ""
     echo label("Package Management:")
-    echo "  build [file]"
+    echo "  build [file]              " & grey("Build the current package or a single module")
     echo "    --release               " & grey("release build (-d:release --opt:size)")
     echo "    --debug                 " & grey("debug build (--debugger:native)")
     echo "    --features:<s>          " & grey("comma-separated root features")
@@ -82,17 +82,17 @@ when isMainModule:
     echo "    --out:<dir>, -o:<dir>   " & grey("output dir")
     echo "    --useNimony             " & grey("build with nimony instead of nim")
     echo "    -b:<c|cpp|objc|js>      " & grey("backend (default: c)")
-    echo "  bump [pkgOrVersion] [version]"
+    echo "  bump [pkgOrVersion] [version]  " & grey("Bump version in .nimble or a dep constraint")
     echo "    --level:<s>             " & grey("major|minor|patch (default: patch)")
-    echo "  check [file]"
+    echo "  check [file]              " & grey("Check the project for syntax and semantics")
     echo "    --features:<s>          " & grey("comma-separated root features")
     echo "    --useNimony             " & grey("check with nimony")
     echo "  develop                   " & grey("Editable install for live library discovery")
-    echo "  dump [pkg]"
+    echo "  dump [pkg]                " & grey("Dump package info in JSON format")
     echo "    --refresh               " & grey("re-read versions from remote")
-    echo "  init [name]"
+    echo "  init [name]               " & grey("Initialize a new nimble project")
     echo "    -Y, --yes               " & grey("non-interactive, defaults")
-    echo "  install [pkg]"
+    echo "  install [pkg]             " & grey("Install a package (or local); --depsOnly installs deps only")
     echo "    --refresh               " & grey("force registry refresh")
     echo "    --features:<s>          " & grey("features to resolve with")
     echo "    --verbose               " & grey("print dependency tree")
@@ -102,49 +102,65 @@ when isMainModule:
     echo "    --depsOnly              " & grey("install only dependencies")
     echo "    --useNimony             " & grey("use nimony toolchain")
     echo "    -b:<c|cpp|objc|js>      " & grey("backend (default: c)")
-    echo "  test [files]"
+    echo "  test [files]              " & grey("Compile and run test modules in tests/")
     echo "    --parallel              " & grey("run on a worker pool")
     echo "    --useNimony             " & grey("run tests with nimony")
     echo "    -b:<c|cpp|objc|js>      " & grey("backend (default: c)")
-    echo "  update [pkg]"
+    echo "  update [pkg]              " & grey("Upgrade a package and its dependencies")
     echo "    --verbose               " & grey("verbose output")
     echo "  uninstall <pkg>           " & grey("Uninstall a package (@version optional)")
-    echo "  versions <pkg>"
+    echo "  versions <pkg>            " & grey("List available versions")
     echo "    --refresh               " & grey("re-read versions from remote")
     echo "  prune                     " & grey("Remove orphaned packages")
-    echo "  publish"
+    echo "  publish                   " & grey("Publish the current package to nim-lang/packages")
     echo "    --tags:<s>              " & grey("comma/space separated tags")
     echo "    --web:<url>             " & grey("package website URL")
     echo "    --dry-run               " & grey("no network, git, or secret changes")
     echo "    --yes, -Y               " & grey("skip confirmation prompts")
     echo ""
     echo label("Directories:")
-    echo "  source add <name> <url>"
-    echo "  source fetch [name]"
-    echo "  source list"
-    echo "  source remove <name>"
+    echo "  source add <name> <url>   " & grey("Add a registry source")
+    echo "  source fetch [name]       " & grey("Fetch packages.json for a source (or all)")
+    echo "  source list               " & grey("List configured sources")
+    echo "  source remove <name>      " & grey("Remove a registry source")
     echo ""
     echo label("Environment Management:")
-    echo "  choosenim [version]"
+    echo "  choosenim [version]  " & grey("Install/activate a prebuilt Nim SDK; no arg lists installed")
     echo "    no arg                  " & grey("list installed Nim toolchains (* = active)")
     echo "    <version>               " & grey("download prebuilt, install to ~/.clue/toolchains, activate")
-    echo "  venv --nim:<version>      " & grey("create a virtual env pinned to a Nim version")
+    echo "  venv --nim:<version>      " & grey("Manage virtual environments for Nim projects")
     echo ""
     echo label("Deployment:")
-    echo "  deploy init [--type:<bin|static>] [--yes] [--force]"
-    echo "  deploy dir [--dry-run] [--yes] [--verbose] [--config:<f>] [--key:<f>] [--profile:<s>]"
-    echo "  deploy web [--dry-run] [--yes] [--verbose] [--config:<f>] [--key:<f>] [--profile:<s>] [--status]"
+    echo "  deploy init               " & grey("Scaffold clue.deploy.yaml")
+    echo "    --type:<bin|static>     " & grey("template kind (default: bin)")
+    echo "    --yes                   " & grey("skip prompts where possible")
+    echo "    --force                 " & grey("overwrite existing config")
+    echo "  deploy dir                " & grey("Sync a directory profile (static sites)")
+    echo "    --dry-run               " & grey("print without syncing")
+    echo "    --yes                   " & grey("skip confirmation")
+    echo "    --verbose               " & grey("print rsync command")
+    echo "    --config:<f>            " & grey("config path (default: auto-find)")
+    echo "    --key:<f>               " & grey("ssh key override")
+    echo "    --profile:<s>           " & grey("profile name (default: production)")
+    echo "  deploy web                " & grey("Deploy the web target over rsync/ssh")
+    echo "    --dry-run               " & grey("print without deploying")
+    echo "    --yes                   " & grey("skip confirmation")
+    echo "    --verbose               " & grey("verbose output")
+    echo "    --config:<f>            " & grey("config path")
+    echo "    --key:<f>               " & grey("ssh key override")
+    echo "    --profile:<s>           " & grey("profile name (default: production)")
+    echo "    --status                " & grey("only show systemd status")
     echo ""
     echo label("Documentation:")
-    echo "  docs gen <pkg>"
-    echo "  docs open <pkg> [--port:<n>]"
+    echo "  docs gen <pkg>            " & grey("Build documentation for an installed package")
+    echo "  docs open <pkg> [--port:<n>]  " & grey("Serve local docs over HTTP (default port 11000)")
     echo ""
     echo label("Code Quality & Maintenance:")
-    echo "  doctor"
-    echo "  task [taskName]"
-    echo "  dbcheck [query] [--json]"
-    echo "  dbcheck versions [query] [--json]"
-    echo "  upgrade"
+    echo "  doctor                    " & grey("Analyze code quality with nimalyzer")
+    echo "  task [taskName]           " & grey("List or run nimscript tasks")
+    echo "  dbcheck [query] [--json]  " & grey("REPL for clue database (read-only SELECT)")
+    echo "  dbcheck versions [query] [--json]  " & grey("REPL for versions database (read-only SELECT)")
+    echo "  upgrade                   " & grey("Self-update clue from GitHub releases")
     echo ""
     echo label("options:")
     echo "  -h, --help                " & grey("show this help")
