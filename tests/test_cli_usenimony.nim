@@ -123,3 +123,56 @@ requires "nim >= 2.0.0"
           let cs = calls(log)
           check cs.anyIt(it.startsWith("nimony c ") and " -r " in it)
           check not cs.anyIt(it.startsWith("nim c "))
+          # nimony rejects `--verbosity` (usage text, exit 0): never pass it.
+          check not cs.anyIt(it.startsWith("nimony ") and "--verbosity" in it)
+
+    test "test compiles filtered modules with nim c -r --verbosity:0":
+      let (d, log) = shimFixture("testverb")
+      defer: removeDir(d)
+      withShimPath(d):
+        proc() =
+          let (code, outp) = runClue("test", "t_demo", dir = d)
+          checkpoint outp
+          check code == 0
+          let cs = calls(log)
+          check cs.anyIt(it.startsWith("nim c ") and " -r " in it and
+            "--verbosity:0" in it)
+
+    test "parallel test compiles modules with nim c -r --verbosity:0":
+      let (d, log) = shimFixture("testverbpar")
+      defer: removeDir(d)
+      withShimPath(d):
+        proc() =
+          let (code, outp) = runClue("test", "--parallel", "t_demo", dir = d)
+          checkpoint outp
+          check code == 0
+          let cs = calls(log)
+          check cs.anyIt(it.startsWith("nim c ") and " -r " in it and
+            "--verbosity:0" in it)
+
+    test "parallel test with nimony passes no --verbosity":
+      let (d, log) = shimFixture("testverbparnimony")
+      defer: removeDir(d)
+      withShimPath(d):
+        proc() =
+          let (code, outp) = runClue("test", "--parallel", "--useNimony",
+            "t_demo", dir = d)
+          checkpoint outp
+          check code == 0
+          let cs = calls(log)
+          check cs.anyIt(it.startsWith("nimony c ") and " -r " in it)
+          check not cs.anyIt(it.startsWith("nimony ") and "--verbosity" in it)
+
+    test "a user --verbosity beats the test default":
+      let (d, log) = shimFixture("testverbuser")
+      defer: removeDir(d)
+      withShimPath(d):
+        proc() =
+          let (code, outp) = runClue("test", "t_demo", "--verbosity:2", dir = d)
+          checkpoint outp
+          check code == 0
+          let cs = calls(log)
+          let testCalls = cs.filterIt(it.startsWith("nim c ") and " -r " in it)
+          check testCalls.len > 0
+          check testCalls.allIt("--verbosity:2" in it)
+          check not testCalls.anyIt("--verbosity:0" in it)

@@ -112,6 +112,19 @@ suite "configs — safeRemoveSymlink refuses outside develop":
   test "no crash on a missing path":
     safeRemoveSymlink(getTempDir() / "clue_configs_nonexistent")
 
+suite "configs - defaultVerbosityFlag":
+  test "quiet by default for nim":
+    check defaultVerbosityFlag() == " --verbosity:0"
+    check defaultVerbosityFlag("") == " --verbosity:0"
+
+  test "a user-supplied verbosity wins":
+    check defaultVerbosityFlag("--verbosity:2") == ""
+    check defaultVerbosityFlag("--path:/x --verbosity:3") == ""
+
+  test "nimony gets no flag (it rejects unknown switches)":
+    check defaultVerbosityFlag("", useNimony = true) == ""
+    check defaultVerbosityFlag("--verbosity:2", useNimony = true) == ""
+
 when not defined(windows):
   import std/osproc
 

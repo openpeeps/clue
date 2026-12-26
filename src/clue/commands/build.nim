@@ -548,6 +548,9 @@ type
       ## Absolute path to the test module.
     projectRoot: string
     backend: string
+    useNimony: bool
+      ## Nimony rejects `--verbosity` (usage text, exit 0), so the quiet
+      ## flag is added for plain nim only; see `defaultVerbosityFlag`.
     extraArgs: seq[string]
       ## `--path:` entries plus feature defines, shared by every job.
 
@@ -588,7 +591,13 @@ proc testJobArgs(job: TestJob): seq[string] =
   ## concurrent `nim` processes share a cache directory and corrupt each other's
   ## artifacts. Child output is left unredirected: in parallel mode the only
   ## per-test line is the pass/fail verdict, so compiler chatter is noise.
+  ## `--verbosity:0` keeps that chatter (hints, config files) out of the
+  ## stream while compile errors still print; a user `--verbosity` wins.
   result = @[job.backend, "-r", "--path:" & job.projectRoot]
+  let verbosityFlag = defaultVerbosityFlag(job.extraArgs.join(" "),
+    job.useNimony).strip()
+  if verbosityFlag.len > 0:
+    result.add(verbosityFlag)
   for a in job.extraArgs:
     result.add(a)
   result.add("--nimcache:" & (getTempDir() / ("clue_test_nc_" & job.name)))
@@ -773,7 +782,7 @@ proc testCommand*(v: Values) =
       var jobs: seq[TestJob]
       for (name, raw, testPath) in found:
         jobs.add((name: name, path: testPath, projectRoot: projectRoot,
-          backend: backend, extraArgs: sharedArgs))
+          backend: backend, useNimony: useNimony, extraArgs: sharedArgs))
       failed = runTestsParallel(jobs, useNimony)
     else:
       var passed = 0
@@ -781,6 +790,10 @@ proc testCommand*(v: Values) =
         displayInfo("Compiling " & name & ".nim (" & backend & " backend)...")
         let outFile = getTempDir() / ("clue_test_" & name)
         var args = @[backend, "-r", "--path:" & projectRoot]
+        let verbosityFlag = defaultVerbosityFlag(nimFlags.join(" "),
+          useNimony).strip()
+        if verbosityFlag.len > 0:
+          args.add(verbosityFlag)
         for f in testPathParts:
           args.add(f)
         if singleDefines.strip().len > 0:
@@ -846,7 +859,7 @@ proc testCommand*(v: Values) =
     for testPath in testFiles:
       jobs.add((name: testPath.extractFilename.changeFileExt(""),
         path: testPath, projectRoot: projectRoot, backend: backend,
-        extraArgs: sharedArgs))
+        useNimony: useNimony, extraArgs: sharedArgs))
     let failed = runTestsParallel(jobs, useNimony)
     discard runNimscriptHook(nimblePath, "test", before=false)
     if failed.len > 0:
@@ -1030,13 +1043,14 @@ else:
   let runnerOut = buildTempDir / "clue_test_runner"
   writeFile(runnerNim, testRunnerCode)
   let (buildOutput, buildCode) = execCmdEx(
-    nimBin & " c --out:" & runnerOut & " " & runnerNim)
+    nimBin & " c" & defaultVerbosityFlag() & " --out:" & runnerOut & " " & runnerNim)
   removeFile(runnerNim)
   if buildCode != 0:
     removeDir(buildTempDir)
     displayError("Failed to compile test runner: " & buildOutput)
     quit(1)
-  let runnerNimFlags = nimFlags.join(" ") & defaultColorsFlag(nimFlags.join(" "))
+  let runnerNimFlags = nimFlags.join(" ") & defaultColorsFlag(nimFlags.join(" ")) &
+    defaultVerbosityFlag(nimFlags.join(" "))
   let exitCode = execCmd(runnerOut.quoteShell & " " & depFlags.quoteShell &
     " " & runnerNimFlags.quoteShell & " " & backend.quoteShell &
     " " & projectRoot.quoteShell & " " & nimBin.quoteShell)

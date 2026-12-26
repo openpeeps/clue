@@ -450,6 +450,16 @@ proc defaultColorsFlag*(userFlags = "", useNimony = false): string =
     return ""
   if userFlags.contains("--colors"): "" else: " --colors:on"
 
+proc defaultVerbosityFlag*(userFlags = "", useNimony = false): string =
+  ## Quiet default for `nim c -r` test runs (hints and config chatter off,
+  ## compile errors still print). Nimony has no `--verbosity` switch (it
+  ## prints its usage text and exits 0 on unknown flags, which would fake
+  ## a passing test), so this is nim-only, mirroring `defaultColorsFlag`.
+  ## A user-supplied `--verbosity` wins.
+  if useNimony:
+    return ""
+  if userFlags.contains("--verbosity"): "" else: " --verbosity:0"
+
 proc warnNimonyBackend*(backend: string, useNimony: bool) =
   ## Nimony's CLI only mirrors `nim c` / `nim check`. Anything else
   ## (`cpp`, `js`, …) is the user's own experiment — say so once.
