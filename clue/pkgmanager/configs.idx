@@ -43,9 +43,20 @@ nim	refreshRegistry	clue/pkgmanager/configs.html#refreshRegistry	proc refreshReg
 nim	withClueDB	clue/pkgmanager/configs.html#withClueDB.t,untyped	template withClueDB(body: untyped)		298
 nim	fetchPkgMeta	clue/pkgmanager/configs.html#fetchPkgMeta,string,string	proc fetchPkgMeta(pkgName: string; sourceFilter: string = ""): Option[PkgRef]		302
 nim	fetchAllPkgMetas	clue/pkgmanager/configs.html#fetchAllPkgMetas,string	proc fetchAllPkgMetas(pkgName: string): seq[PkgRef]		305
-nim	resolveNimBin	clue/pkgmanager/configs.html#resolveNimBin	proc resolveNimBin(useNimony = false): string		309
-nim	defaultToolchainFlags	clue/pkgmanager/configs.html#defaultToolchainFlags,string	proc defaultToolchainFlags(userFlags = ""): string		338
-nim	defaultColorsFlag	clue/pkgmanager/configs.html#defaultColorsFlag,string	proc defaultColorsFlag(userFlags = ""; useNimony = false): string		356
-nim	warnNimonyBackend	clue/pkgmanager/configs.html#warnNimonyBackend,string,bool	proc warnNimonyBackend(backend: string; useNimony: bool)		363
-nim	detectNimVersion	clue/pkgmanager/configs.html#detectNimVersion,string	proc detectNimVersion(nimBin = ""): string		370
-nim	checkNimConstraint	clue/pkgmanager/configs.html#checkNimConstraint	proc checkNimConstraint(nimble: clueNimbleParser.NimbleFile; useNimony = false)		409
+nim	nimExeName	clue/pkgmanager/configs.html#nimExeName	proc nimExeName(): string		309
+nim	isExactNimVersion	clue/pkgmanager/configs.html#isExactNimVersion,string	proc isExactNimVersion(s: string): bool		312
+nim	sortNimVersionsDesc	clue/pkgmanager/configs.html#sortNimVersionsDesc,seq[string]	proc sortNimVersionsDesc(versions: seq[string]): seq[string]		325
+nim	clueToolchainsDir	clue/pkgmanager/configs.html#clueToolchainsDir	proc clueToolchainsDir(): string		344
+nim	clueToolchainDir	clue/pkgmanager/configs.html#clueToolchainDir,string	proc clueToolchainDir(version: string): string		347
+nim	clueNimBinFor	clue/pkgmanager/configs.html#clueNimBinFor,string	proc clueNimBinFor(version: string): string		350
+nim	activeClueNimVersion	clue/pkgmanager/configs.html#activeClueNimVersion	proc activeClueNimVersion(): string		355
+nim	scanToolchainVersions	clue/pkgmanager/configs.html#scanToolchainVersions,string	proc scanToolchainVersions(root: string): seq[string]		365
+nim	installedClueNimVersions	clue/pkgmanager/configs.html#installedClueNimVersions	proc installedClueNimVersions(): seq[string]		379
+nim	activeChoosenimNimBin	clue/pkgmanager/configs.html#activeChoosenimNimBin	proc activeChoosenimNimBin(): string		382
+nim	resolveNimBin	clue/pkgmanager/configs.html#resolveNimBin	proc resolveNimBin(useNimony = false): string		396
+nim	defaultToolchainFlags	clue/pkgmanager/configs.html#defaultToolchainFlags,string	proc defaultToolchainFlags(userFlags = ""): string		428
+nim	defaultColorsFlag	clue/pkgmanager/configs.html#defaultColorsFlag,string	proc defaultColorsFlag(userFlags = ""; useNimony = false): string		446
+nim	defaultVerbosityFlag	clue/pkgmanager/configs.html#defaultVerbosityFlag,string	proc defaultVerbosityFlag(userFlags = ""; useNimony = false): string		453
+nim	warnNimonyBackend	clue/pkgmanager/configs.html#warnNimonyBackend,string,bool	proc warnNimonyBackend(backend: string; useNimony: bool)		463
+nim	detectNimVersion	clue/pkgmanager/configs.html#detectNimVersion,string	proc detectNimVersion(nimBin = ""): string		470
+nim	checkNimConstraint	clue/pkgmanager/configs.html#checkNimConstraint	proc checkNimConstraint(nimble: clueNimbleParser.NimbleFile; useNimony = false)		509

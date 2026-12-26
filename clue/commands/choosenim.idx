@@ -1,0 +1,2 @@
+nimTitle	choosenim	clue/commands/choosenim.html	module clue/commands/choosenim		0
+nim	choosenimCommand	clue/commands/choosenim.html#choosenimCommand,Values	proc choosenimCommand(v: Values)		225

@@ -67,7 +67,15 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
-      <ul class="simple nested-toc-section">checkNimConstraint
+      <ul class="simple nested-toc-section">activeChoosenimNimBin
+  <li><a class="reference" href="#activeChoosenimNimBin" title="activeChoosenimNimBin(): string">activeChoosenimNimBin(): string</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">activeClueNimVersion
+  <li><a class="reference" href="#activeClueNimVersion" title="activeClueNimVersion(): string">activeClueNimVersion(): string</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">checkNimConstraint
   <li><a class="reference" href="#checkNimConstraint" title="checkNimConstraint(nimble: clueNimbleParser.NimbleFile; useNimony = false)">checkNimConstraint(nimble: clueNimbleParser.NimbleFile; useNimony = false)</a></li>
 
 </ul>
@@ -91,8 +99,20 @@
   <li><a class="reference" href="#clueLog%2CLogLevel%2Cstring" title="clueLog(level: LogLevel; msg: string)">clueLog(level: LogLevel; msg: string)</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">clueNimBinFor
+  <li><a class="reference" href="#clueNimBinFor%2Cstring" title="clueNimBinFor(version: string): string">clueNimBinFor(version: string): string</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">clueSubmodules
   <li><a class="reference" href="#clueSubmodules%2Cstring%2Cstring" title="clueSubmodules(name, dest: string)">clueSubmodules(name, dest: string)</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">clueToolchainDir
+  <li><a class="reference" href="#clueToolchainDir%2Cstring" title="clueToolchainDir(version: string): string">clueToolchainDir(version: string): string</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">clueToolchainsDir
+  <li><a class="reference" href="#clueToolchainsDir" title="clueToolchainsDir(): string">clueToolchainsDir(): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">debugLog
@@ -105,6 +125,10 @@
 </ul>
 <ul class="simple nested-toc-section">defaultToolchainFlags
   <li><a class="reference" href="#defaultToolchainFlags%2Cstring" title="defaultToolchainFlags(userFlags = &quot;&quot;): string">defaultToolchainFlags(userFlags = &quot;&quot;): string</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">defaultVerbosityFlag
+  <li><a class="reference" href="#defaultVerbosityFlag%2Cstring" title="defaultVerbosityFlag(userFlags = &quot;&quot;; useNimony = false): string">defaultVerbosityFlag(userFlags = &quot;&quot;; useNimony = false): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">detectNimVersion
@@ -135,6 +159,14 @@
   <li><a class="reference" href="#initClue" title="initClue()">initClue()</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">installedClueNimVersions
+  <li><a class="reference" href="#installedClueNimVersions" title="installedClueNimVersions(): seq[string]">installedClueNimVersions(): seq[string]</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">isExactNimVersion
+  <li><a class="reference" href="#isExactNimVersion%2Cstring" title="isExactNimVersion(s: string): bool">isExactNimVersion(s: string): bool</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">isInsidePkgs
   <li><a class="reference" href="#isInsidePkgs%2Cstring" title="isInsidePkgs(dir: string): bool">isInsidePkgs(dir: string): bool</a></li>
 
@@ -149,6 +181,10 @@
 </ul>
 <ul class="simple nested-toc-section">newProjectDisk
   <li><a class="reference" href="#newProjectDisk" title="newProjectDisk(dir = getCurrentDir()): Filesystem">newProjectDisk(dir = getCurrentDir()): Filesystem</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">nimExeName
+  <li><a class="reference" href="#nimExeName" title="nimExeName(): string">nimExeName(): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">refreshAllSources
@@ -183,8 +219,16 @@
   <li><a class="reference" href="#saveSources%2Cseq%5BSource%5D" title="saveSources(sources: seq[Source])">saveSources(sources: seq[Source])</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">scanToolchainVersions
+  <li><a class="reference" href="#scanToolchainVersions%2Cstring" title="scanToolchainVersions(root: string): seq[string]">scanToolchainVersions(root: string): seq[string]</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">seedPackagesTable
   <li><a class="reference" href="#seedPackagesTable%2CJsonNode%2Cstring" title="seedPackagesTable(nimblePackages: JsonNode; source: string = defaultSourceName): int">seedPackagesTable(nimblePackages: JsonNode; source: string = defaultSourceName): int</a></li>
+
+</ul>
+<ul class="simple nested-toc-section">sortNimVersionsDesc
+  <li><a class="reference" href="#sortNimVersionsDesc%2Cseq%5Bstring%5D" title="sortNimVersionsDesc(versions: seq[string]): seq[string]">sortNimVersionsDesc(versions: seq[string]): seq[string]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">sourceCachePath
@@ -297,7 +341,31 @@
 <div class="section" id="12">
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
-    <div id="checkNimConstraint-procs-all">
+    <div id="activeChoosenimNimBin-procs-all">
+  <div id="activeChoosenimNimBin">
+  <dt><pre><span class="Keyword">proc</span> <a href="#activeChoosenimNimBin"><span class="Identifier">activeChoosenimNimBin</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span>
+    <span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    choosenim stores the active toolchain path in <tt class="docutils literal"><span class="pre"><span class="Operator">~/.</span><span class="Identifier">choosenim</span><span class="Operator">/</span><span class="Identifier">current</span></span></tt>.
+    
+  </dd>
+</div>
+
+</div>
+<div id="activeClueNimVersion-procs-all">
+  <div id="activeClueNimVersion">
+  <dt><pre><span class="Keyword">proc</span> <a href="#activeClueNimVersion"><span class="Identifier">activeClueNimVersion</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span>
+    <span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Version named by the clue active marker (<tt class="docutils literal"><span class="pre"><span class="Operator">~/.</span><span class="Identifier">clue</span><span class="Operator">/</span><span class="Identifier">toolchains</span><span class="Operator">/</span><span class="Identifier">current</span></span></tt>).
+    
+  </dd>
+</div>
+
+</div>
+<div id="checkNimConstraint-procs-all">
   <div id="checkNimConstraint">
   <dt><pre><span class="Keyword">proc</span> <a href="#checkNimConstraint"><span class="Identifier">checkNimConstraint</span></a><span class="Other">(</span><span class="Identifier">nimble</span><span class="Other">:</span> <span class="Identifier">clueNimbleParser</span><span class="Other">.</span><span class="Identifier">NimbleFile</span><span class="Other">;</span> <span class="Identifier">useNimony</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">)</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span>
@@ -370,6 +438,18 @@
 </div>
 
 </div>
+<div id="clueNimBinFor-procs-all">
+  <div id="clueNimBinFor,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#clueNimBinFor%2Cstring"><span class="Identifier">clueNimBinFor</span></a><span class="Other">(</span><span class="Identifier">version</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+
+</div>
 <div id="clueSubmodules-procs-all">
   <div id="clueSubmodules,string,string">
   <dt><pre><span class="Keyword">proc</span> <a href="#clueSubmodules%2Cstring%2Cstring"><span class="Identifier">clueSubmodules</span></a><span class="Other">(</span><span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span><span class="Other">,</span> <span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
@@ -377,6 +457,31 @@
   <dd>
     
     Notice printed under a package line when it ships git submodules.
+    
+  </dd>
+</div>
+
+</div>
+<div id="clueToolchainDir-procs-all">
+  <div id="clueToolchainDir,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#clueToolchainDir%2Cstring"><span class="Identifier">clueToolchainDir</span></a><span class="Other">(</span><span class="Identifier">version</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+
+</div>
+<div id="clueToolchainsDir-procs-all">
+  <div id="clueToolchainsDir">
+  <dt><pre><span class="Keyword">proc</span> <a href="#clueToolchainsDir"><span class="Identifier">clueToolchainsDir</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+                                   <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">]</span><span class="Other">,</span>
+                                   <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
     
   </dd>
 </div>
@@ -415,6 +520,18 @@
   <dd>
     
     
+    
+  </dd>
+</div>
+
+</div>
+<div id="defaultVerbosityFlag-procs-all">
+  <div id="defaultVerbosityFlag,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#defaultVerbosityFlag%2Cstring"><span class="Identifier">defaultVerbosityFlag</span></a><span class="Other">(</span><span class="Identifier">userFlags</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">;</span> <span class="Identifier">useNimony</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Quiet default for <tt class="docutils literal"><span class="pre"><span class="Identifier">nim</span> <span class="Identifier">c</span> <span class="Operator">-</span><span class="Identifier">r</span></span></tt> test runs (hints and config chatter off, compile errors still print). Nimony has no <tt class="docutils literal"><span class="pre"><span class="Operator">--</span><span class="Identifier">verbosity</span></span></tt> switch (it prints its usage text and exits 0 on unknown flags, which would fake a passing test), so this is nim-only, mirroring <tt class="docutils literal"><span class="pre"><span class="Identifier">defaultColorsFlag</span></span></tt>. A user-supplied <tt class="docutils literal"><span class="pre"><span class="Operator">--</span><span class="Identifier">verbosity</span></span></tt> wins.
     
   </dd>
 </div>
@@ -513,6 +630,29 @@
 </div>
 
 </div>
+<div id="installedClueNimVersions-procs-all">
+  <div id="installedClueNimVersions">
+  <dt><pre><span class="Keyword">proc</span> <a href="#installedClueNimVersions"><span class="Identifier">installedClueNimVersions</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
+    
+  </dd>
+</div>
+
+</div>
+<div id="isExactNimVersion-procs-all">
+  <div id="isExactNimVersion,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#isExactNimVersion%2Cstring"><span class="Identifier">isExactNimVersion</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    True for a full <tt class="docutils literal"><span class="pre"><span class="Identifier">X</span><span class="Operator">.</span><span class="Identifier">Y</span><span class="Operator">.</span><span class="Identifier">Z</span></span></tt> numeric version (no <tt class="docutils literal"><span class="pre"><span class="Identifier">v</span></span></tt>, <tt class="docutils literal"><span class="pre"><span class="Identifier">stable</span></span></tt>, <tt class="docutils literal"><span class="pre"><span class="Comment">#devel</span></span></tt>).
+    
+  </dd>
+</div>
+
+</div>
 <div id="isInsidePkgs-procs-all">
   <div id="isInsidePkgs,string">
   <dt><pre><span class="Keyword">proc</span> <a href="#isInsidePkgs%2Cstring"><span class="Identifier">isInsidePkgs</span></a><span class="Other">(</span><span class="Identifier">dir</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span>
@@ -559,6 +699,17 @@
   <dd>
     
     Temporary readonly disk for the local project at <tt class="docutils literal"><span class="pre"><span class="Identifier">dir</span></span></tt>. Created once per command that needs <tt class="docutils literal"><span class="pre"><span class="Identifier">getCurrentDir</span><span class="Punctuation">(</span><span class="Punctuation">)</span></span></tt>. Must be run from the package root (where .nimble lives).
+    
+  </dd>
+</div>
+
+</div>
+<div id="nimExeName-procs-all">
+  <div id="nimExeName">
+  <dt><pre><span class="Keyword">proc</span> <a href="#nimExeName"><span class="Identifier">nimExeName</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    
     
   </dd>
 </div>
@@ -671,6 +822,18 @@
 </div>
 
 </div>
+<div id="scanToolchainVersions-procs-all">
+  <div id="scanToolchainVersions,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#scanToolchainVersions%2Cstring"><span class="Identifier">scanToolchainVersions</span></a><span class="Other">(</span><span class="Identifier">root</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Version names (<tt class="docutils literal"><span class="pre"><span class="Identifier">nim</span><span class="Operator">-&lt;</span><span class="Identifier">ver</span><span class="Operator">&gt;</span></span></tt> dirs containing a nim binary) under <tt class="docutils literal"><span class="pre"><span class="Identifier">root</span></span></tt>, unsorted. Works for both clue's and choosenim's toolchain stores.
+    
+  </dd>
+</div>
+
+</div>
 <div id="seedPackagesTable-procs-all">
   <div id="seedPackagesTable,JsonNode,string">
   <dt><pre><span class="Keyword">proc</span> <a href="#seedPackagesTable%2CJsonNode%2Cstring"><span class="Identifier">seedPackagesTable</span></a><span class="Other">(</span><span class="Identifier">nimblePackages</span><span class="Other">:</span> <span class="Identifier">JsonNode</span><span class="Other">;</span>
@@ -681,6 +844,18 @@
   <dd>
     
     
+    
+  </dd>
+</div>
+
+</div>
+<div id="sortNimVersionsDesc-procs-all">
+  <div id="sortNimVersionsDesc,seq[string]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#sortNimVersionsDesc%2Cseq%5Bstring%5D"><span class="Identifier">sortNimVersionsDesc</span></a><span class="Other">(</span><span class="Identifier">versions</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ValueError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Semver-sort descending; non-exact names (e.g. <tt class="docutils literal"><span class="pre"><span class="Comment">#devel</span></span></tt>) keep their relative order after all exact versions.
     
   </dd>
 </div>
@@ -926,7 +1101,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-16 14:36:04 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-26 16:20:12 UTC</small>
       </div>
     </div>
   </div>
