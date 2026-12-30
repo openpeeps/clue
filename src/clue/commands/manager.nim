@@ -172,10 +172,33 @@ proc installPackage*(pkgName: string, pkgRef: string = "", refresh = false,
           preferRef = preferRef, nimFlags = extras, backend = backend2,
           useNimony = useNimony)
     else: nil
+  # Nimble install hooks, per package datpkgr actually copies (root and
+  # deps alike): before runs in the checked-out source tree, after in the
+  # installed version dir. datpkgr stays toolchain-free; the nimscript
+  # runner lives here.
+  proc hookNimble(dir: string): string =
+    if dir.len == 0: "" else: findNimbleFile(dir, cfg)
+  let beforeInstallHook =
+    proc(pkgName2: string, srcDir: string): bool =
+      let nimblePath = hookNimble(srcDir)
+      nimblePath.len == 0 or
+        runNimscriptHook(nimblePath, "install", before = true, verbose = verbose)
+  let afterInstallHook =
+    proc(pkgName2: string, installDir: string): bool =
+      let nimblePath = hookNimble(installDir)
+      nimblePath.len == 0 or
+        runNimscriptHook(nimblePath, "install", before = false, verbose = verbose)
+  let hasInstallHook =
+    proc(pkgName2: string, dir: string, before: bool): bool =
+      let nimblePath = hookNimble(dir)
+      nimblePath.len > 0 and hasNimscriptHook(nimblePath, "install", before)
   let ok = datpkgrOps.installPackage(cfg, pkgName, pkgRef, refresh, features, verbose, url,
                                         doBuild, buildRelease, buildDebug, constraint,
                                         backend, sourceFilter, buildHook, suppressSummary,
-                                        depsOnly, showTree, directRoots)
+                                        depsOnly, showTree, directRoots,
+                                        beforeInstallHook = beforeInstallHook,
+                                        afterInstallHook = afterInstallHook,
+                                        hasInstallHook = hasInstallHook)
   if not ok:
     # datpkgr already logged; keep CLI exit
     # semantics (original called quit(1) on fail)
@@ -227,8 +250,11 @@ proc installCommand*(v: Values) =
     checkNimConstraint(nimble, useNimony)
 
     if not depsOnly:
-      # Before install hook
-      discard runNimscriptHook(nimblePath, "install", before=true)
+      # Before install hook (nimble parity: a failing pre-hook aborts).
+      if not runNimscriptHook(nimblePath, "install", before = true,
+          verbose = verbose):
+        displayError("Install aborted: before install hook failed",
+          quitProcess = true)
 
       let version = if nimble.version.len > 0: nimble.version else: "0.0.0"
       let verDir = cluePkgsPath / pkgName / version
@@ -457,17 +483,22 @@ proc installCommand*(v: Values) =
     emitTransitives(not verbose)
     if localDepLabels.len > 0:
       displaySuccess("Installed " & $localDepLabels.len & " " & pluralize(localDepLabels.len, "package"))
+    var installFailed = false
     if doBuild and not depsOnly:
       if not buildInstalled(pkgName, buildRelease, buildDebug, verbose,
           nimFlags = extras, backend = backend, useNimony = useNimony):
-        return
+        installFailed = true
 
     if not depsOnly:
-      # After install hook
-      discard runNimscriptHook(nimblePath, "install", before=false)
-    # The dependency closure changed — drop any stale `clue.lock` so the
+      # After install hook (runs even when the optional build failed).
+      if not runNimscriptHook(nimblePath, "install", before = false,
+          verbose = verbose):
+        installFailed = true
+    # The dependency closure changed: drop any stale `clue.lock` so the
     # next build re-resolves instead of reusing pinned versions.
     invalidateLock(nimblePath.parentDir())
+    if installFailed:
+      quit(1)
     return
 
   if isGitUrl(raw):
@@ -518,7 +549,7 @@ proc installCommand*(v: Values) =
         if doBuild:
           if not buildInstalled(pkgName, buildRelease, buildDebug, verbose,
               nimFlags = extras, backend = backend, useNimony = useNimony):
-            return
+            quit(1)
         return
     ensureFreshRegistryIfStale()
     installPackage(pkgName, pkgRef, refresh, features, verbose,

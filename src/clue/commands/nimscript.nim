@@ -15,7 +15,7 @@
 ## Clue creates a wrapper `.nims` file that imports `nimscriptapi.nim`
 ## and includes the actual `.nimble` file, then runs `nim e` on it.
 
-import std/[os, osproc, strutils, json, hashes, sets, tables]
+import std/[os, osproc, strutils, json, hashes, sets, tables, streams]
 
 import ../cli/cliutils
 
@@ -405,36 +405,56 @@ proc detectNimBin(): string =
   ## Detect the nim compiler binary.
   resolveNimBin()
 
+proc runNimE(nimBin: string, cmdArgs: seq[string], workingDir: string,
+    capture: bool): tuple[code: int, output: string] =
+  ## Run `nim e` with argv `cmdArgs`. Live mode inherits the terminal streams
+  ## (task/hook output as it happens); capture mode merges stderr into stdout
+  ## and returns the combined text. `poUsePath` keeps a bare `nim` resolvable
+  ## via PATH (startProcess does not search PATH without it).
+  var opts: set[ProcessOption] = {poUsePath}
+  if capture:
+    opts.incl(poStdErrToStdOut)
+  else:
+    opts.incl(poParentStreams)
+  let p = startProcess(nimBin, args = cmdArgs, workingDir = workingDir,
+    options = opts)
+  if capture:
+    result.output = p.outputStream.readAll()
+  result.code = p.waitForExit()
+  p.close()
+
+proc nimEArgs(nimsFile, nimblePath, outFile, actionName: string,
+    args: seq[string], passNim: seq[string]): seq[string] =
+  result = @["e", "--hints:off", "--verbosity:0",
+    "--define:nimbleExe=clue",
+    "--define:NimbleVersion=0.1.9",
+    "--define:NimbleMajor=0",
+    "--define:NimbleMinor=1",
+    "--define:NimblePatch=9"]
+  for flag in passNim:
+    result.add(flag)
+  result.add(nimsFile)
+  result.add(nimblePath)
+  result.add(outFile)
+  result.add(actionName)
+  for arg in args:
+    result.add(arg)
+
 proc execNimscript*(nimblePath, actionName: string,
     args: seq[string] = @[], passNim: seq[string] = @[]): int =
   ## Execute a nimscript task from a .nimble file.
   ##
-  ## Returns the exit code. Live output is shown (not captured).
+  ## Returns the exit code. Live output is shown (not captured). The child
+  ## runs with the package dir as working directory (nimble parity: hook and
+  ## task bodies use relative paths against their own package).
   let nimsFile = getOrCreateWrapper(nimblePath)
   let outFile = getTempDir() / "clue_nimscript_" & $getCurrentProcessId() & ".out"
   let nimBin = detectNimBin()
   let (tmpXdg, prevXdg) = setupTempNimCfg()
   defer: cleanupTempNimCfg(tmpXdg, prevXdg)
 
-  var cmd = nimBin & " e --hints:off --verbosity:0" &
-    " --define:nimbleExe=clue" &
-    " --define:NimbleVersion=0.1.9" &
-    " --define:NimbleMajor=0" &
-    " --define:NimbleMinor=1" &
-    " --define:NimblePatch=9"
-
-  for flag in passNim:
-    cmd.add(" " & flag)
-
-  cmd.add(" " & nimsFile.quoteShell)
-  cmd.add(" " & nimblePath.quoteShell)
-  cmd.add(" " & outFile.quoteShell)
-  cmd.add(" " & actionName)
-
-  for arg in args:
-    cmd.add(" " & arg.quoteShell)
-
-  result = execCmd(cmd)
+  let cmdArgs = nimEArgs(nimsFile, nimblePath, outFile, actionName, args, passNim)
+  result = runNimE(nimBin, cmdArgs, nimblePath.parentDir(), capture = false).code
 
   # Clean up output file
   if fileExists(outFile):
@@ -450,25 +470,9 @@ proc execNimscriptWithOutput*(nimblePath, actionName: string,
   let (tmpXdg, prevXdg) = setupTempNimCfg()
   defer: cleanupTempNimCfg(tmpXdg, prevXdg)
 
-  var cmd = nimBin & " e --hints:off --verbosity:0" &
-    " --define:nimbleExe=clue" &
-    " --define:NimbleVersion=0.1.9" &
-    " --define:NimbleMajor=0" &
-    " --define:NimbleMinor=1" &
-    " --define:NimblePatch=9"
-
-  for flag in passNim:
-    cmd.add(" " & flag)
-
-  cmd.add(" " & nimsFile.quoteShell)
-  cmd.add(" " & nimblePath.quoteShell)
-  cmd.add(" " & outFile.quoteShell)
-  cmd.add(" " & actionName)
-
-  for arg in args:
-    cmd.add(" " & arg.quoteShell)
-
-  let (output, exitCode) = execCmdEx(cmd)
+  let cmdArgs = nimEArgs(nimsFile, nimblePath, outFile, actionName, args, passNim)
+  let (exitCode, output) = runNimE(nimBin, cmdArgs, nimblePath.parentDir(),
+    capture = true)
 
   # Read the output file for JSON results
   var fileOutput = ""
@@ -519,18 +523,8 @@ proc execNimscriptCode*(code: string, actionName: string): int =
 
   writeFile(nimsFile, code)
 
-  var cmd = nimBin & " e --hints:off --verbosity:0" &
-    " --define:nimbleExe=clue" &
-    " --define:NimbleVersion=0.1.9" &
-    " --define:NimbleMajor=0" &
-    " --define:NimbleMinor=1" &
-    " --define:NimblePatch=9" &
-    " " & nimsFile.quoteShell &
-    " " & nimsFile.quoteShell &
-    " " & outFile.quoteShell &
-    " " & actionName
-
-  result = execCmd(cmd)
+  let cmdArgs = nimEArgs(nimsFile, nimsFile, outFile, actionName, @[], @[])
+  result = runNimE(nimBin, cmdArgs, nimsFile.parentDir(), capture = false).code
 
   # Clean up temp files
   if fileExists(nimsFile):
@@ -540,10 +534,38 @@ proc execNimscriptCode*(code: string, actionName: string): int =
     try: removeFile(outFile)
     except CatchableError: discard
 
-proc runNimscriptHook*(nimblePath, action: string, before: bool): bool =
+proc hasNimscriptHook*(nimblePath, action: string, before: bool): bool =
+  ## Cheap static scan for a `before <action>:` / `after <action>:` block.
+  ## First two whitespace-separated tokens of a line decide, so `before
+  ## install:` and `before install :` both match, indented blocks included.
+  ## A hook inside a dead `when` branch is a false positive (harmless: the
+  ## nimscript run is a no-op); a false negative would silently skip a hook,
+  ## which is why matching stays this loose.
+  let keyword = if before: "before" else: "after"
+  try:
+    for line in readFile(nimblePath).splitLines():
+      let parts = line.strip().splitWhitespace()
+      if parts.len >= 2 and parts[0].toLowerAscii == keyword and
+          parts[1].strip(chars = {':', ','}).normalize == action.normalize:
+        return true
+  except CatchableError:
+    discard
+
+proc runNimscriptHook*(nimblePath, action: string, before: bool,
+    verbose = false): bool =
   ## Run a before/after hook for the given action.
-  ## Returns true if the hook ran successfully (or no hook defined).
+  ## Returns true if the hook ran successfully (or no hook defined). The
+  ## presence scan keeps hookless packages from paying a `nim e` spawn per
+  ## hook; when a hook exists the nimscript env (dep paths, temp nim.cfg) is
+  ## set up first so hook bodies can `exec "nim c ..."` against the resolved
+  ## closure, on build/install paths too (not just `test`/`task`).
+  if not hasNimscriptHook(nimblePath, action, before):
+    return true
   let hookName = if before: action & "Before" else: action & "After"
+  if verbose:
+    displayInfo("Running " & hookName & " hook in " &
+      nimblePath.extractFilename() & "...")
+  ensureNimscriptEnv(nimblePath)
   let exitCode = execNimscript(nimblePath, hookName)
   if exitCode != 0:
     displayWarning("hook '" & hookName & "' failed (exit " & $exitCode & ")")

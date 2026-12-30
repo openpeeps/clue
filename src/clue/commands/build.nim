@@ -456,8 +456,10 @@ proc buildCommand*(v: Values) =
     displayError("No .nimble file found in " & pkgDir, quitProcess = true)
     return
 
-  # Before build hook
-  discard runNimscriptHook(nimblePath, "build", before=true)
+  # Before build hook (nimble parity: a failing pre-hook aborts the build).
+  # Runs through nimscript even under --useNimony (nimony has no `e` command).
+  if not runNimscriptHook(nimblePath, "build", before = true, verbose = verbose):
+    displayError("Build aborted: before build hook failed", quitProcess = true)
 
   let nimble = parseNimbleFile(nimblePath)
   let pkgName = nimblePath.extractFilename.changeFileExt("")
@@ -466,6 +468,8 @@ proc buildCommand*(v: Values) =
 
   if nimble.bin.len == 0:
     displayInfo("No binaries defined in " & nimblePath)
+    if not runNimscriptHook(nimblePath, "build", before = false, verbose = verbose):
+      displayError("Build failed: after build hook failed", quitProcess = true)
     return
 
   let srcDir =
@@ -526,10 +530,12 @@ proc buildCommand*(v: Values) =
       else:
         displaySuccess("Built → " & outFile)
 
-  # After build hook (runs even if build failed, for cleanup)
-  discard runNimscriptHook(nimblePath, "build", before=false)
+  # After build hook (runs even if build failed, for cleanup). Its failure
+  # fails the build even when every binary compiled.
+  let afterOk = runNimscriptHook(nimblePath, "build", before = false,
+    verbose = verbose)
 
-  if buildFailed:
+  if buildFailed or not afterOk:
     quit(1)
 
 proc normalizeTestFilter*(raw: string): string =

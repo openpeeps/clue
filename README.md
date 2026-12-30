@@ -327,6 +327,14 @@ Full reference (`clue -h`): build 0.3.1. Every flag below mirrors that output.
 - `clue doctor` — Analyze code quality with nimalyzer (lint-style checks).
 - `clue task <?taskName:string>` — List or run nimscript tasks declared in the
   current `.nimble` file (no arg = list tasks).
+- Nimble hooks (`before install:`, `after install:`, `before build:`,
+  `after build:`) run per package actually installed or built, deps included,
+  with the package dir as working directory. `before` runs in the checked-out
+  source (install) or working tree (build); `after` runs in the installed
+  version dir (install) after the copy. A failing `before` hook aborts;
+  `after` hooks still run after a failed build, and their failure fails the
+  command. Hooks always run through nimscript (`nim e`), even under
+  `--useNimony`.
 - `clue dbcheck <?query:string>` — REPL for the clue database, read-only
   SELECT (`--json:bool` for JSON output).
 - `clue dbcheck.versions <?query:string>` — REPL for the versions database,

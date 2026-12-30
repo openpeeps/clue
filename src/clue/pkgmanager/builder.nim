@@ -16,6 +16,7 @@ import pkg/openparser/json
 import ../cli/cliutils
 
 import ../cli/live
+import ../commands/nimscript
 
 import ./configs
 import ./versions
@@ -156,20 +157,44 @@ proc buildInstalled*(name: string, release = true, debug = false,
     if useLive: live.setMain(msg)
     else: displayInfo(msg)
   proc fail(msg: string) =
+    # No quitProcess here: buildInstalled reports failure via its result so
+    # the caller's after-build hook still runs (cleanup) before the CLI
+    # exits nonzero.
     if useLive: live.error(msg)
-    else: displayError(msg, quitProcess = true)
+    else: displayError(msg)
   if useLive:
     live = newLive("Building " & name & " binaries...")
     live.start()
 
   var seenBins = initHashSet[string]()
+  var hooksOk = true
   for pkg in order:
-    if not buildPackageBinaries(pkg, flags, seenBins, clueBinPath,
+    # Nimble parity: `before build` / `after build` hooks wrap each
+    # package's own binaries (deps first, so a dep's generated sources land
+    # before its dependents compile). A failing pre-hook aborts the whole
+    # build; the post-hook runs even when compilation failed, and its own
+    # failure fails the build without stopping the remaining packages.
+    # Hooks run through nimscript (`nim e`) even under --useNimony, since
+    # nimony has no `e` command.
+    let pkgDir = resolveInstalledPath(pkg, preferRef)
+    let hookNimble =
+      if pkgDir.len > 0: findNimbleFile(pkgDir, getClueCfg()) else: ""
+    if hookNimble.len > 0 and
+        not runNimscriptHook(hookNimble, "build", before = true,
+          verbose = verbose):
+      displayError("Build aborted: before build hook failed for " & pkg)
+      return false
+    let builtOk = buildPackageBinaries(pkg, flags, seenBins, clueBinPath,
             progress, fail, preferRef = preferRef, backend = backend,
-            nimBin = resolveNimBin(useNimony)):
+            nimBin = resolveNimBin(useNimony))
+    if hookNimble.len > 0 and
+        not runNimscriptHook(hookNimble, "build", before = false,
+          verbose = verbose):
+      hooksOk = false
+    if not builtOk:
       return false # a build failed, stopping now
   if useLive:
     live.success("Built binaries to " & clueBinPath)
-  else:
+  elif hooksOk:
     displaySuccess("Built binaries to " & clueBinPath)
-  true
+  hooksOk
