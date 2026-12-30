@@ -89,12 +89,16 @@
     exitCode: int, output: string]</a></li>
 
 </ul>
+<ul class="simple nested-toc-section">hasNimscriptHook
+  <li><a class="reference" href="#hasNimscriptHook%2Cstring%2Cstring%2Cbool" title="hasNimscriptHook(nimblePath, action: string; before: bool): bool">hasNimscriptHook(nimblePath, action: string; before: bool): bool</a></li>
+
+</ul>
 <ul class="simple nested-toc-section">listTasks
   <li><a class="reference" href="#listTasks%2Cstring" title="listTasks(nimblePath: string): seq[tuple[name, description: string]]">listTasks(nimblePath: string): seq[tuple[name, description: string]]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">runNimscriptHook
-  <li><a class="reference" href="#runNimscriptHook%2Cstring%2Cstring%2Cbool" title="runNimscriptHook(nimblePath, action: string; before: bool): bool">runNimscriptHook(nimblePath, action: string; before: bool): bool</a></li>
+  <li><a class="reference" href="#runNimscriptHook%2Cstring%2Cstring%2Cbool" title="runNimscriptHook(nimblePath, action: string; before: bool; verbose = false): bool">runNimscriptHook(nimblePath, action: string; before: bool; verbose = false): bool</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">taskCommand
@@ -149,11 +153,11 @@
                    <span class="Identifier">passNim</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span> <span class="Other">=</span> <span class="Operator">@</span><span class="Other">[</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
     <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteEnvEffect</span><span class="Other">,</span> <span class="Identifier">ExecIOEffect</span><span class="Other">,</span>
-    <span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Execute a nimscript task from a .nimble file.</p>
-<p>Returns the exit code. Live output is shown (not captured).</p>
+<p>Returns the exit code. Live output is shown (not captured). The child runs with the package dir as working directory (nimble parity: hook and task bodies use relative paths against their own package).</p>
 
     
   </dd>
@@ -163,10 +167,9 @@
 <div id="execNimscriptCode-procs-all">
   <div id="execNimscriptCode,string,string">
   <dt><pre><span class="Keyword">proc</span> <a href="#execNimscriptCode%2Cstring%2Cstring"><span class="Identifier">execNimscriptCode</span></a><span class="Other">(</span><span class="Identifier">code</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">actionName</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
-                                       <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span>
-                                       <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteEnvEffect</span><span class="Other">,</span>
-                                       <span class="Identifier">ExecIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
+    <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteEnvEffect</span><span class="Other">,</span> <span class="Identifier">ExecIOEffect</span><span class="Other">,</span>
+    <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Execute a raw nimscript string via a temp .nims file. Creates a temporary .nims file with the code, runs <tt class="docutils literal"><span class="pre"><span class="Identifier">nim</span> <span class="Identifier">e</span></span></tt> on it, then cleans up.
@@ -182,10 +185,22 @@
                              <span class="Identifier">passNim</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span> <span class="Other">=</span> <span class="Operator">@</span><span class="Other">[</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">exitCode</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">,</span>
     <span class="Identifier">output</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span>
     <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span>
-    <span class="Identifier">WriteEnvEffect</span><span class="Other">,</span> <span class="Identifier">ExecIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span class="Identifier">WriteEnvEffect</span><span class="Other">,</span> <span class="Identifier">ExecIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Execute a nimscript task and capture its output.
+    
+  </dd>
+</div>
+
+</div>
+<div id="hasNimscriptHook-procs-all">
+  <div id="hasNimscriptHook,string,string,bool">
+  <dt><pre><span class="Keyword">proc</span> <a href="#hasNimscriptHook%2Cstring%2Cstring%2Cbool"><span class="Identifier">hasNimscriptHook</span></a><span class="Other">(</span><span class="Identifier">nimblePath</span><span class="Other">,</span> <span class="Identifier">action</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">before</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dd>
+    
+    Cheap static scan for a <tt class="docutils literal"><span class="pre"><span class="Identifier">before</span> <span class="Operator">&lt;</span><span class="Identifier">action</span><span class="Operator">&gt;:</span></span></tt> / <tt class="docutils literal"><span class="pre"><span class="Identifier">after</span> <span class="Operator">&lt;</span><span class="Identifier">action</span><span class="Operator">&gt;:</span></span></tt> block. First two whitespace-separated tokens of a line decide, so <tt class="docutils literal"><span class="pre"><span class="Identifier">before</span> <span class="Identifier">install</span><span class="Punctuation">:</span></span></tt> and <tt class="docutils literal"><span class="pre"><span class="Identifier">before</span> <span class="Identifier">install</span> <span class="Punctuation">:</span></span></tt> both match, indented blocks included. A hook inside a dead <tt class="docutils literal"><span class="pre"><span class="Keyword">when</span></span></tt> branch is a false positive (harmless: the nimscript run is a no-op); a false negative would silently skip a hook, which is why matching stays this loose.
     
   </dd>
 </div>
@@ -205,13 +220,15 @@
 </div>
 <div id="runNimscriptHook-procs-all">
   <div id="runNimscriptHook,string,string,bool">
-  <dt><pre><span class="Keyword">proc</span> <a href="#runNimscriptHook%2Cstring%2Cstring%2Cbool"><span class="Identifier">runNimscriptHook</span></a><span class="Other">(</span><span class="Identifier">nimblePath</span><span class="Other">,</span> <span class="Identifier">action</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">before</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
-    <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteEnvEffect</span><span class="Other">,</span> <span class="Identifier">ExecIOEffect</span><span class="Other">,</span>
-    <span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#runNimscriptHook%2Cstring%2Cstring%2Cbool"><span class="Identifier">runNimscriptHook</span></a><span class="Other">(</span><span class="Identifier">nimblePath</span><span class="Other">,</span> <span class="Identifier">action</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">before</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">;</span> <span class="Identifier">verbose</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span>
+    <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">StorageError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span>
+    <span class="Identifier">InvalidVersionError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span>
+                                 <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">ExecIOEffect</span><span class="Other">,</span>
+                                 <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">WriteEnvEffect</span><span class="Other">,</span> <span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Run a before/after hook for the given action. Returns true if the hook ran successfully (or no hook defined).
+    Run a before/after hook for the given action. Returns true if the hook ran successfully (or no hook defined). The presence scan keeps hookless packages from paying a <tt class="docutils literal"><span class="pre"><span class="Identifier">nim</span> <span class="Identifier">e</span></span></tt> spawn per hook; when a hook exists the nimscript env (dep paths, temp nim.cfg) is set up first so hook bodies can <tt class="docutils literal"><span class="pre"><span class="Identifier">exec</span> <span class="StringLit">&quot;nim c ...&quot;</span></span></tt> against the resolved closure, on build/install paths too (not just <tt class="docutils literal"><span class="pre"><span class="Identifier">test</span></span></tt>/<tt class="docutils literal"><span class="pre"><span class="Identifier">task</span></span></tt>).
     
   </dd>
 </div>
@@ -242,7 +259,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-26 16:20:13 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-30 14:25:01 UTC</small>
       </div>
     </div>
   </div>

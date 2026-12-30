@@ -5,6 +5,6 @@ nim	tryLockedFlags	clue/commands/build.html#tryLockedFlags,string,NimbleFile,seq
 nim	storeLock	clue/commands/build.html#storeLock,string,NimbleFile,seq[string],string,seq[LockEntry]	proc storeLock(projectDir: string; nimble: NimbleFile;\n          activeRootFeatures: seq[string]; pkgName: string;\n          entries: seq[LockEntry]; useNimony = false)		344
 nim	collectPathsWithLock	clue/commands/build.html#collectPathsWithLock,string,NimbleFile,seq[string],string,bool	proc collectPathsWithLock(projectDir: string; nimble: NimbleFile;\n                     activeRootFeatures: seq[string]; pkgName: string;\n                     verbose: bool; useNimony = false): tuple[\n    pathFlags: seq[string], featureDefines: string]		361
 nim	buildCommand	clue/commands/build.html#buildCommand,Values	proc buildCommand(v: Values)		392
-nim	normalizeTestFilter	clue/commands/build.html#normalizeTestFilter,string	proc normalizeTestFilter(raw: string): string		535
-nim	testCommand	clue/commands/build.html#testCommand,Values	proc testCommand(v: Values)		658
-nim	checkCommand	clue/commands/build.html#checkCommand,Values	proc checkCommand(v: Values)		1088
+nim	normalizeTestFilter	clue/commands/build.html#normalizeTestFilter,string	proc normalizeTestFilter(raw: string): string		541
+nim	testCommand	clue/commands/build.html#testCommand,Values	proc testCommand(v: Values)		664
+nim	checkCommand	clue/commands/build.html#checkCommand,Values	proc checkCommand(v: Values)		1094
